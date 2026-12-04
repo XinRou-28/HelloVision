@@ -43,10 +43,12 @@ import {
   syncHandOverlayCanvasSize,
 } from '../vision/handOverlayRenderer.js';
 
+import colabNotebookRaw from '../../notebooks/Custom_Gesture_KNN_Training.ipynb?raw';
+
 /**
  * Google Colab Notebook Configuration.
  *
- * `README.md` references `https://github.com/XinRou-28/hello-vision.git` and the notebook
+ * `README.md` references `https://github.com/XinRou-28/HelloVision.git` and the notebook
  * resides at `notebooks/Custom_Gesture_KNN_Training.ipynb`.
  *
  * To activate the direct GitHub-backed Colab link:
@@ -55,7 +57,7 @@ import {
  */
 export const COLAB_GITHUB_CONFIG = {
   owner: 'XinRou-28',
-  repo: 'hello-vision',
+  repo: 'HelloVision',
   branch: 'main',
   notebookPath: 'notebooks/Custom_Gesture_KNN_Training.ipynb',
 };
@@ -558,6 +560,20 @@ export default function CustomGestureModal({ isOpen, onClose, initialTab = 'data
       type: 'success',
       text: `Downloaded samples.json (${datasetSamples.length} samples across ${payload.classes.length} classes). Upload it in Google Colab to train.`,
     });
+  };
+
+  const handleDownloadNotebook = () => {
+    const blob = new Blob([colabNotebookRaw], {
+      type: 'application/x-ipynb+json',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Custom_Gesture_KNN_Training.ipynb';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   };
 
   if (!isOpen) return null;
@@ -1475,28 +1491,53 @@ export default function CustomGestureModal({ isOpen, onClose, initialTab = 'data
                   </div>
 
                   <div className="flex shrink-0 flex-col items-start gap-2.5 lg:max-w-xs lg:items-end lg:text-right">
-                    {COLAB_NOTEBOOK_URL ? (
-                      <a
-                        href={COLAB_NOTEBOOK_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#d6b15e] px-5 py-3 text-sm font-semibold text-[#09080a] shadow-lg transition-colors hover:bg-[#e8cc84]"
-                      >
-                        <span>Open in Google Colab ↗</span>
-                      </a>
-                    ) : (
+                    <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                      {COLAB_NOTEBOOK_URL ? (
+                        <a
+                          href={COLAB_NOTEBOOK_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#d6b15e] px-5 py-3 text-sm font-semibold text-[#09080a] shadow-lg transition-colors hover:bg-[#e8cc84]"
+                        >
+                          <span>Open in Google Colab ↗</span>
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setShowColabConfigHelp((prev) => !prev)}
+                          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#d6b15e] px-5 py-3 text-sm font-semibold text-[#09080a] shadow-lg transition-colors hover:bg-[#e8cc84]"
+                        >
+                          <span>Open in Google Colab ↗</span>
+                        </button>
+                      )}
+
                       <button
                         type="button"
-                        onClick={() => setShowColabConfigHelp((prev) => !prev)}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#d6b15e] px-5 py-3 text-sm font-semibold text-[#09080a] shadow-lg transition-colors hover:bg-[#e8cc84]"
+                        onClick={handleDownloadNotebook}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-xs font-semibold text-stone-100 transition-colors hover:bg-white/15"
                       >
-                        <span>Open in Google Colab ↗</span>
+                        <Download className="h-3.5 w-3.5 text-[#e8cc84]" aria-hidden="true" />
+                        <span>Download Notebook (.ipynb)</span>
                       </button>
-                    )}
+                    </div>
 
                     <p className="text-[11px] leading-relaxed text-stone-300">
                       Opens Google Colab in a new tab. Sign in with your Google account and save your
                       own copy before training.
+                    </p>
+
+                    <p className="text-[11px] leading-relaxed text-stone-400">
+                      If the direct link shows 404 (repo is private or branch differs), download the{' '}
+                      <code className="font-mono text-stone-200">.ipynb</code> above and upload it on{' '}
+                      <a
+                        href="https://colab.research.google.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#e8cc84] underline underline-offset-2 hover:text-white"
+                      >
+                        colab.research.google.com
+                      </a>
+                      .
                     </p>
                   </div>
                 </div>
